@@ -1,0 +1,30 @@
+{
+  "name": "btp-ai-dev-assistant",
+  "version": "1.0.0",
+  "description": "SAP BTP CAP + n8n + Claude — Sipariş/Ürün soru-cevap asistanı (minimal PoC)",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@sap/cds": "^8",
+    "express": "^4"
+  },
+  "devDependencies": {
+    "@cap-js/sqlite": "^1"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "watch": "cds watch"
+  },
+  "cds": {
+    "requires": {
+      "db": {
+        "kind": "sqlite",
+        "credentials": {
+          "url": ":memory:"
+        }
+      }
+    }
+  }
+}

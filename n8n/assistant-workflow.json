@@ -1,0 +1,91 @@
+{
+  "name": "BTP CAP Assistant - Claude Q&A",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "assistant-ask",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b1a1c111-0001-0001-0001-000000000001",
+      "name": "Webhook (assistant-ask)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [260, 300],
+      "webhookId": "assistant-ask"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-api-key", "value": "={{ $env.ANTHROPIC_API_KEY }}" },
+            { "name": "anthropic-version", "value": "2023-06-01" },
+            { "name": "content-type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: \"claude-haiku-4-5\", max_tokens: 1024, system: \"Sen bir siparis/urun asistanisin. SADECE sana verilen JSON veriyi kullanarak yanit ver. Veride yoksa 'Bu bilgi elimdeki veride yok' de. Kisa, net ve Turkce yanitla.\", messages: [ { role: \"user\", content: \"Veri (JSON):\\n\" + JSON.stringify($json.body.context) + \"\\n\\nSoru: \" + $json.body.question } ] }) }}",
+        "options": {}
+      },
+      "id": "b1a1c111-0002-0002-0002-000000000002",
+      "name": "Claude (Anthropic Messages API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1000000-0000-0000-0000-000000000001",
+              "name": "answer",
+              "value": "={{ $json.content[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1a1c111-0003-0003-0003-000000000003",
+      "name": "Cevabı Ayıkla",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [780, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ answer: $json.answer }) }}",
+        "options": {}
+      },
+      "id": "b1a1c111-0004-0004-0004-000000000004",
+      "name": "Webhook'a Yanıt Ver",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1040, 300]
+    }
+  ],
+  "connections": {
+    "Webhook (assistant-ask)": {
+      "main": [[{ "node": "Claude (Anthropic Messages API)", "type": "main", "index": 0 }]]
+    },
+    "Claude (Anthropic Messages API)": {
+      "main": [[{ "node": "Cevabı Ayıkla", "type": "main", "index": 0 }]]
+    },
+    "Cevabı Ayıkla": {
+      "main": [[{ "node": "Webhook'a Yanıt Ver", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
